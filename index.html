@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>GEOLAN</title>
+<style>
+  :root{
+    --bg:#0f1113;
+    --card:#1f2933;
+    --muted:#cbd5e1;
+    --accent:#3b82f6;
+    --wh:#ffffff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,Arial,Helvetica,sans-serif;background:var(--bg);color:var(--muted)}
+  header{background:#111318;padding:20px 16px;text-align:center;color:var(--wh);position:relative}
+  #logo{display:block;margin:10px auto;height:64px;object-fit:contain}
+  .controls{margin-top:10px}
+  .btn{display:inline-block;background:var(--accent);color:#fff;padding:8px 12px;border-radius:8px;border:0;cursor:pointer;margin:6px}
+  .public-area{padding:20px;max-width:1200px;margin:0 auto}
+  .carousel-wrapper{overflow:hidden;margin:14px 0}
+  .track{display:flex;align-items:center;will-change:transform}
+  .track .item{flex:0 0 auto;border-radius:10px;background:var(--card);overflow:hidden;margin-right:14px;box-shadow:0 2px 8px rgba(0,0,0,0.45)}
+  #serviceTrack .item{width:320px;height:200px}
+  #productTrack .item{width:220px;height:150px}
+  .item img{width:100%;height:100%;object-fit:cover;display:block;cursor:pointer}
+  .item .meta{padding:8px;color:var(--muted);font-size:14px}
+  .description{max-width:900px;margin:18px auto;text-align:center;font-size:1.15rem;color:#d1d5db;line-height:1.6;padding:0 14px}
+  footer{background:#0b0c0d;color:var(--muted);padding:26px 16px;margin-top:26px}
+  .footer-grid{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;align-items:start}
+  .footer-grid h3{color:var(--wh);margin:0 0 8px 0}
+  .footer-grid a{color:var(--accent);text-decoration:none}
+  .hidden { display:none !important; }
+  .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,0.75);display:flex;align-items:center;justify-content:center;z-index:60}
+  .modal{background:#0f1720;border-radius:10px;padding:18px;max-width:1100px;width:95%;max-height:85vh;overflow:auto;color:var(--muted)}
+  .grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .input,select{width:100%;padding:8px;border-radius:8px;border:1px solid #27323a;background:#0b0c0d;color:var(--muted)}
+  .admin-section{background:#111319;padding:14px;border-radius:10px;margin-bottom:12px}
+  .admin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+  .small-btn{background:#ef4444;color:#fff;border:0;padding:6px 8px;border-radius:6px;cursor:pointer}
+  #adminBtnHidden{position:absolute;top:0;left:0;width:40px;height:40px;background:transparent;border:none;cursor:pointer;opacity:0}
+  @media (max-width:900px){
+    .grid-4{grid-template-columns:repeat(2,1fr)}
+    #serviceTrack .item{width:260px;height:170px}
+    #productTrack .item{width:180px;height:130px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <img id="logo" src="" alt="Logo GEOLAN">
+  <div class="controls">
+    <button id="viewAllBtn" class="btn">Ver productos</button>
+  </div>
+  <button id="adminBtnHidden"></button>
+</header>
+
+<main id="publicArea" class="public-area">
+  <section>
+    <div class="carousel-wrapper">
+      <div id="serviceTrack" class="track"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="description">
+      Servicio técnico informático y venta de insumos relacionados para consolas y computadoras.
+      Reparaciones rápidas, mantenimiento preventivo, diagnóstico profesional y accesorios.
+    </div>
+  </section>
+
+  <section>
+    <h2 style="color:#fff;margin:8px 0">Productos destacados</h2>
+    <div class="carousel-wrapper">
+      <div id="productTrack" class="track"></div>
+    </div>
+  </section>
+</main>
+
+<!-- LOGIN modal -->
+<div id="loginModal" class="modal-backdrop hidden">
+  <div class="modal">
+    <h2 style="margin-top:0;color:var(--wh)">Login Administrador</h2>
+    <input id="loginUser" class="input" placeholder="Usuario" />
+    <input id="loginPass" class="input" type="password" placeholder="Contraseña" style="margin-top:8px" />
+    <div style="margin-top:10px;display:flex;gap:8px">
+      <button id="loginBtn" class="btn">Entrar</button>
+      <button id="closeLogin" class="btn" style="background:#ef4444">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- PANEL ADMIN -->
+<section id="adminPanel" class="hidden" style="padding:20px;max-width:1100px;margin:18px auto">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+    <h2 style="margin:0;color:#fff">Panel Administrador</h2>
+    <button id="logoutBtn" class="btn" style="background:#ef4444">Salir</button>
+  </div>
+
+  <div class="admin-section">
+    <h3 style="margin:0 0 8px;color:var(--wh)">Logo</h3>
+    <input id="logoUpload" type="file" accept="image/*" class="input" />
+    <input id="logoHeight" type="number" class="input" placeholder="Altura px (ej: 64)" style="margin-top:8px" />
+    <button id="saveLogoBtn" class="btn" style="margin-top:8px">Guardar logo</button>
+  </div>
+
+  <div class="admin-section">
+    <h3 style="margin:0 0 8px;color:var(--wh)">Productos</h3>
+    <form id="productForm" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <input id="name" class="input" placeholder="Nombre" />
+      <input id="price" class="input" placeholder="Precio" type="number" />
+      <input id="category" class="input" placeholder="Categoría" />
+      <input id="image" class="input" type="file" accept="image/*" />
+      <div style="grid-column:1/-1;display:flex;gap:8px">
+        <button type="submit" class="btn">Guardar producto</button>
+        <button id="clearProduct" type="button" class="btn" style="background:#6b7280">Limpiar</button>
+      </div>
+    </form>
+    <div id="adminList" style="margin-top:12px" class="grid-4"></div>
+  </div>
+
+  <div class="admin-section">
+    <h3 style="margin:0 0 8px;color:var(--wh)">Carrusel Servicios Técnicos</h3>
+    <input id="serviceUpload" type="file" accept="image/*" class="input" />
+    <button id="saveServiceBtn" class="btn" style="margin-top:8px">Agregar</button>
+    <div id="adminServices" style="margin-top:12px" class="grid-4"></div>
+  </div>
+</section>
+
+<!-- MODAL TODOS LOS PRODUCTOS -->
+<div id="allModal" class="modal-backdrop hidden">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <h3 style="margin:0;color:var(--wh)">Todos los productos</h3>
+      <button id="closeAllModal" class="btn" style="background:#ef4444">Cerrar</button>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:12px">
+      <input id="searchInput" class="input" placeholder="Buscar por nombre..." />
+      <select id="filterCategory" class="input" style="width:180px"></select>
+      <select id="sortProducts" class="input" style="width:180px">
+        <option value="recent">Recientes</option>
+        <option value="low">Precio bajo</option>
+        <option value="high">Precio alto</option>
+      </select>
+    </div>
+    <div id="allProducts" class="grid-4"></div>
+  </div>
+</div>
+
+<!-- MODAL IMAGEN COMPLETA -->
+<div id="imageModal" class="modal-backdrop hidden">
+  <div class="modal" style="padding:0;background:transparent;box-shadow:none;max-width:none;width:auto;max-height:none;">
+    <span style="position:absolute;top:10px;right:20px;color:white;font-size:28px;cursor:pointer" onclick="closeImageModal()">&times;</span>
+    <img id="modalImage" src="" style="max-width:90vw;max-height:90vh;border-radius:10px">
+  </div>
+</div>
+
+<footer>
+  <div class="footer-grid">
+    <div>
+      <h3>Contacto</h3>
+      <a href="https://wa.me/542612790830" target="_blank">📱 +54 261 2790830</a>
+      <a href="https://wa.me/542612054862" target="_blank">📱 +54 261 2054862</a>
+      <p style="color:var(--muted);margin-top:8px">Email: info@geolan.local</p>
+    </div>
+    <div>
+      <h3>Dirección</h3>
+      <a href="https://maps.app.goo.gl/fSHHzcddFNB29542A" target="_blank">
+        Ruta Provincial 50 y San Martín, M5529 Rodeo del Medio, Mendoza
+      </a>
+    </div>
+  </div>
+</footer>
+
+<script>
+let products = JSON.parse(localStorage.getItem('products')||'[]');
+let serviceImages = JSON.parse(localStorage.getItem('serviceImages')||'[]');
+let users = JSON.parse(localStorage.getItem('users')||'[]');
+if(!users.length) users=[{user:"Santiago",pass:"LEFTY"}];
+
+const serviceTrack=document.getElementById('serviceTrack');
+const productTrack=document.getElementById('productTrack');
+const adminBtnHidden=document.getElementById('adminBtnHidden');
+const loginModal=document.getElementById('loginModal');
+const loginUser=document.getElementById('loginUser');
+const loginPass=document.getElementById('loginPass');
+const loginBtn=document.getElementById('loginBtn');
+const closeLogin=document.getElementById('closeLogin');
+const adminPanel=document.getElementById('adminPanel');
+const logoutBtn=document.getElementById('logoutBtn');
+const logoImg=document.getElementById('logo');
+const logoUpload=document.getElementById('logoUpload');
+const logoHeight=document.getElementById('logoHeight');
+const saveLogoBtn=document.getElementById('saveLogoBtn');
+const productForm=document.getElementById('productForm');
+const nameIn=document.getElementById('name');
+const priceIn=document.getElementById('price');
+const categoryIn=document.getElementById('category');
+const imageIn=document.getElementById('image');
+const clearProduct=document.getElementById('clearProduct');
+const adminList=document.getElementById('adminList');
+const serviceUpload=document.getElementById('serviceUpload');
+const saveServiceBtn=document.getElementById('saveServiceBtn');
+const adminServices=document.getElementById('adminServices');
+const viewAllBtn=document.getElementById('viewAllBtn');
+const allModal=document.getElementById('allModal');
+const closeAllModal=document.getElementById('closeAllModal');
+const searchInput=document.getElementById('searchInput');
+const filterCategory=document.getElementById('filterCategory');
+const sortProducts=document.getElementById('sortProducts');
+const allProducts=document.getElementById('allProducts');
+
+let editingIndex=null;
+
+function saveAll(){
+  localStorage.setItem('products',JSON.stringify(products));
+  localStorage.setItem('serviceImages',JSON.stringify(serviceImages));
+  localStorage.setItem('users',JSON.stringify(users));
+}
+
+(function loadLogo(){
+  const saved=localStorage.getItem('logoImg');
+  const h=localStorage.getItem('logoHeight');
+  if(saved) logoImg.src=saved;
+  if(h) logoImg.style.height=h+'px';
+})();
+saveLogoBtn.addEventListener('click',()=>{
+  const f=logoUpload.files[0]; const h=parseInt(logoHeight.value)||64;
+  if(!f){alert("Selecciona un logo");return;}
+  const r=new FileReader();
+  r.onload=()=>{logoImg.src=r.result;logoImg.style.height=h+'px';
+    localStorage.setItem('logoImg',r.result);localStorage.setItem('logoHeight',h);alert("Logo guardado");};
+  r.readAsDataURL(f);
+});
+
+/* ---------- Modal imagen completa ---------- */
+function openImageModal(src){
+  document.getElementById('modalImage').src = src;
+  document.getElementById('imageModal').classList.remove('hidden');
+}
+function closeImageModal(){
+  document.getElementById('imageModal').classList.add('hidden');
+}
+
+/* ---------- Carruseles ---------- */
+function createServiceNode(src){const d=document.createElement('div');d.className='item';d.innerHTML=`<img src="${src}" onclick="openImageModal('${src.replace(/'/g,"\\'")}')">`;return d;}
+function createProductNode(p){const d=document.createElement('div');d.className='item';d.innerHTML=`<img src="${p.image}" onclick="openImageModal('${p.image.replace(/'/g,"\\'")}')"><div class="meta">${p.name} · $${p.price}</div>`;return d;}
+function renderService(){serviceTrack.innerHTML='';serviceImages.forEach(img=>serviceTrack.appendChild(createServiceNode(img)));}
+function renderProducts(){productTrack.innerHTML='';products.forEach(p=>productTrack.appendChild(createProductNode(p)));}
+
+/* ---------- Admin Productos ---------- */
+productForm.addEventListener('submit',e=>{
+  e.preventDefault();
+  const name=nameIn.value.trim(),price=parseFloat(priceIn.value)||0,cat=categoryIn.value.trim();
+  const f=imageIn.files[0];
+  if(!name){alert("Nombre requerido");return;}
+  if(editingIndex!==null){let prod=products[editingIndex];prod.name=name;prod.price=price;prod.category=cat;
+    if(f){const r=new FileReader();r.onload=()=>{prod.image=r.result;saveAll();refresh();productForm.reset();editingIndex=null;};r.readAsDataURL(f);}else{saveAll();refresh();productForm.reset();editingIndex=null;}return;}
+  if(!f){alert("Imagen requerida");return;}
+  const r=new FileReader();r.onload=()=>{products.push({name,price,category:cat,image:r.result});saveAll();refresh();productForm.reset();};r.readAsDataURL(f);
+});
+clearProduct.addEventListener('click',()=>{productForm.reset();editingIndex=null;});
+function renderAdminList(){adminList.innerHTML='';products.forEach((p,i)=>{const d=document.createElement('div');d.className='item';d.style.height='auto';d.innerHTML=`<img src="${p.image}" style="height:120px" onclick="openImageModal('${p.image.replace(/'/g,"\\'")}')"><div style="padding:8px"><b>${p.name}</b><br>$${p.price}<br>${p.category}<br><button class="btn" onclick="editProd(${i})">Editar</button> <button class="small-btn" onclick="delProd(${i})">Eliminar</button></div>`;adminList.appendChild(d);});}
+window.editProd=i=>{const p=products[i];nameIn.value=p.name;priceIn.value=p.price;categoryIn.value=p.category;editingIndex=i;}
+window.delProd=i=>{if(confirm("Eliminar producto?")){products.splice(i,1);saveAll();refresh();}}
+
+/* ---------- Admin Servicios ---------- */
+saveServiceBtn.addEventListener('click',()=>{const f=serviceUpload.files[0];if(!f){alert("Imagen requerida");return;}const r=new FileReader();r.onload=()=>{serviceImages.push(r.result);saveAll();refresh();};r.readAsDataURL(f);});
+function renderAdminServices(){adminServices.innerHTML='';serviceImages.forEach((s,i)=>{const d=document.createElement('div');d.className='item';d.style.height='auto';d.innerHTML=`<img src="${s}" style="height:120px" onclick="openImageModal('${s.replace(/'/g,"\\'")}')"><div><button class="small-btn" onclick="delServ(${i})">Eliminar</button></div>`;adminServices.appendChild(d);});}
+window.delServ=i=>{if(confirm("Eliminar imagen?")){serviceImages.splice(i,1);saveAll();refresh();}}
+
+/* ---------- Login ---------- */
+adminBtnHidden.addEventListener('click',()=>loginModal.classList.remove('hidden'));
+closeLogin.addEventListener('click',()=>loginModal.classList.add('hidden'));
+loginBtn.addEventListener('click',()=>{const u=loginUser.value.trim(),p=loginPass.value.trim();
+  const ok=users.find(us=>us.user===u && us.pass===p);
+  if(ok){loginModal.classList.add('hidden');adminPanel.classList.remove('hidden');document.getElementById('publicArea').classList.add('hidden');}
+  else alert("Credenciales incorrectas");
+});
+logoutBtn.addEventListener('click',()=>{adminPanel.classList.add('hidden');document.getElementById('publicArea').classList.remove('hidden');});
+
+/* ---------- Modal Todos ---------- */
+viewAllBtn.addEventListener('click',()=>{allModal.classList.remove('hidden');renderAllProducts();});
+closeAllModal.addEventListener('click',()=>allModal.classList.add('hidden'));
+function renderAllProducts(){
+  const cats=[...new Set(products.map(p=>p.category).filter(Boolean))];
+  filterCategory.innerHTML='<option value="">Todas</option>'+cats.map(c=>`<option value="${c}">${c}</option>`).join('');
+  let arr=[...products];
+  if(searchInput.value) arr=arr.filter(p=>p.name.toLowerCase().includes(searchInput.value.toLowerCase()));
+  if(filterCategory.value) arr=arr.filter(p=>p.category===filterCategory.value);
+  if(sortProducts.value==='low') arr.sort((a,b)=>a.price-b.price);
+  if(sortProducts.value==='high') arr.sort((a,b)=>b.price-a.price);
+  if(sortProducts.value==='recent') arr=arr.slice().reverse();
+  allProducts.innerHTML='';
+  arr.forEach(p=>{
+    const d=document.createElement('div');
+    d.className='item';
+    d.style.height='auto';
+    d.innerHTML=`<img src="${p.image}" style="height:120px" onclick="openImageModal('${p.image.replace(/'/g,"\\'")}')"><div class="meta"><b>${p.name}</b><br>$${p.price}<br>${p.category}</div>`;
+    allProducts.appendChild(d);
+  });
+}
+searchInput.addEventListener('input',renderAllProducts);
+filterCategory.addEventListener('change',renderAllProducts);
+sortProducts.addEventListener('change',renderAllProducts);
+
+/* ---------- Refresh ---------- */
+function refresh(){renderService();renderProducts();renderAdminList();renderAdminServices();}
+refresh();
+
+/* ---------- Loop infinito carruseles ---------- */
+function loop(track,speed=1){let x=0;function anim(){x-=speed;track.style.transform=`translateX(${x}px)`;if(Math.abs(x)>(track.scrollWidth/2)){x=0;}requestAnimationFrame(anim);}let clone=track.cloneNode(true);track.appendChild(clone);anim();}
+loop(serviceTrack,0.4);loop(productTrack,0.6);
+</script>
+</body>
+</html>
